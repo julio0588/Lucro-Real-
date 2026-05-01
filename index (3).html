@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUCRO REAL - Premium Global</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --fundo: #000a1a;
+            --card: #001a33;
+            --dourado: #d4af37;
+            --dourado-linear: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --branco: #ffffff;
+            --verde: #2ecc40;
+            --vermelho: #ff4136;
+            --azul-claro: #00aae4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--fundo); color: var(--branco); min-height: 100vh; overflow-x: hidden; }
+
+        /* LOGIN */
+        #loginPage {
+            position: fixed; width: 100%; height: 100%; background: var(--fundo);
+            display: flex; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .login-card {
+            background: var(--card); padding: 40px; border-radius: 30px; width: 95%; max-width: 400px;
+            text-align: center; border: 1px solid var(--dourado);
+        }
+
+        /* BOTÃO MERCADO PAGO */
+        .btn-mercado-pago {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: #fff; color: #00aae4; border: none; padding: 12px;
+            border-radius: 10px; font-weight: bold; text-decoration: none;
+            margin-top: 20px; font-size: 0.9rem; transition: 0.3s;
+            border: 1px solid var(--azul-claro);
+        }
+        .btn-mercado-pago:hover { background: #f0faff; transform: translateY(-2px); }
+        .agradecimento { font-size: 0.7rem; color: #aaa; margin-top: 8px; display: block; }
+
+        /* HEADER */
+        #mainApp { display: none; }
+        header {
+            background: var(--card); padding: 15px 20px; display: flex;
+            align-items: center; justify-content: space-between; border-bottom: 2px solid var(--dourado);
+            position: sticky; top: 0; z-index: 900;
+        }
+
+        .logo-dourada {
+            font-weight: 900; font-size: 1.2rem; letter-spacing: 2px;
+            background: var(--dourado-linear); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; text-transform: uppercase;
+        }
+
+        /* PERFIL INTERATIVO */
+        .user-nav { display: flex; align-items: center; gap: 12px; }
+        .foto-container { position: relative; width: 45px; height: 45px; }
+        .foto-perfil-mini {
+            width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--dourado);
+            object-fit: cover; cursor: pointer; background: #000;
+        }
+        .btn-upload-foto {
+            position: absolute; bottom: -2px; right: -2px; background: var(--dourado);
+            color: black; width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer;
+        }
+
+        .menu-dots { color: var(--dourado); font-size: 24px; cursor: pointer; }
+        
+        .dropdown-menu {
+            position: absolute; top: 65px; right: 20px; background: var(--card);
+            border: 1px solid var(--dourado); border-radius: 12px; display: none;
+            flex-direction: column; width: 220px; overflow: hidden; z-index: 1000;
+        }
+        .dropdown-menu.active { display: flex; }
+        .dropdown-item {
+            padding: 15px; color: white; border-bottom: 1px solid rgba(212, 175, 55, 0.1); cursor: pointer;
+        }
+
+        /* CONTEÚDO */
+        .container { padding: 20px; max-width: 800px; margin: 0 auto; }
+        .page { display: none; animation: fadeIn 0.4s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .card { background: var(--card); padding: 25px; border-radius: 20px; margin-bottom: 20px; border-bottom: 3px solid var(--dourado); }
+        
+        label { display: block; font-size: 0.75rem; color: var(--dourado); margin-bottom: 5px; text-transform: uppercase; font-weight: bold; }
+        input { width: 100%; padding: 14px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #334155; background: #011a33; color: white; outline: none; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        .btn-entrar { background: var(--dourado-linear); color: #000; border: none; flex: 1; padding: 18px; border-radius: 12px; font-weight: 800; cursor: pointer; }
+        
+        .btn-lixeira-fixa { 
+            background: var(--vermelho); color: white; border: none; 
+            width: 60px; height: 60px; border-radius: 12px; cursor: pointer; font-size: 1.5rem;
+        }
+
+        /* RESULTADOS AVANÇADOS */
+        .res-destaque { font-size: 2.5rem; background: var(--dourado-linear); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; font-weight: 900; display: block; margin: 15px 0; }
+
+        .grid-detalhes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .mini-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212, 175, 55, 0.3); padding: 12px; border-radius: 12px; text-align: center; }
+        .mini-card span { font-size: 0.65rem; color: #aaa; display: block; }
+        .mini-card b { font-size: 1rem; color: var(--branco); }
+
+        .chart-container { height: 250px; margin-top: 20px; }
+        .item-lista { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid var(--dourado); cursor: pointer; }
+        
+        #inputFoto { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="loginPage">
+    <div class="login-card">
+        <h1 class="logo-dourada" style="font-size: 2rem; margin-bottom: 30px;">LUCRO REAL</h1>
+        <input type="text" id="userInput" placeholder="Seu Nome">
+        <input type="password" id="passInput" placeholder="Senha">
+        <button class="btn-entrar" onclick="acessar()">ACESSAR SISTEMA</button>
+        
+        <a href="https://mpago.la/2jPJi9D" target="_blank" class="btn-mercado-pago">
+            <i class="fas fa-heart"></i> APOIAR PROJETO
+        </a>
+        <span class="agradecimento">Obrigado por apoiar o nosso projeto via Mercado Pago.</span>
+    </div>
+</div>
+
+<div id="mainApp">
+    <header>
+        <div class="logo-dourada">LUCRO REAL</div>
+        
+        <div class="user-nav">
+            <div class="foto-container">
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" id="avatar" class="foto-perfil-mini" onclick="document.getElementById('inputFoto').click()">
+                <div class="btn-upload-foto" onclick="document.getElementById('inputFoto').click()"><i class="fas fa-camera"></i></div>
+                <input type="file" id="inputFoto" accept="image/*" onchange="carregarFoto(event)">
+            </div>
+            <div class="menu-dots" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        </div>
+
+        <div class="dropdown-menu" id="dropMenu">
+            <div class="dropdown-item" onclick="nav('calc')"><i class="fas fa-calculator"></i> Precificação Avançada</div>
+            <div class="dropdown-item" onclick="nav('escala')"><i class="fas fa-chart-line"></i> 100 Dicas & Escala</div>
+            <a href="https://mpago.la/2jPJi9D" target="_blank" class="dropdown-item" style="text-decoration: none; color: var(--azul-claro);">
+                <i class="fas fa-hand-holding-usd"></i> Apoiar via Mercado Pago
+            </a>
+            <div class="dropdown-item" style="color: var(--vermelho);" onclick="window.location.reload()"><i class="fas fa-power-off"></i> Sair</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="calc" class="page active">
+            <h2 style="margin-bottom: 10px; color: var(--dourado);">Markup Profissional</h2>
+            <div class="card">
+                <label>Custo do Produto (R$)</label>
+                <input type="number" id="custo" placeholder="Ex: 50.00">
+                
+                <label>Impostos Sobre Venda (%)</label>
+                <input type="number" id="imposto" placeholder="Ex: 6">
+                
+                <label>Taxas (Cartão / Plataforma) (%)</label>
+                <input type="number" id="taxas" placeholder="Ex: 4.99">
+
+                <label>Margem de Lucro Desejada (%)</label>
+                <input type="number" id="lucroDesejado" placeholder="Ex: 30">
+                
+                <div class="btn-group">
+                    <button class="btn-entrar" onclick="calcularAvancado()">CALCULAR PREÇO FINAL</button>
+                    <button class="btn-lixeira-fixa" onclick="limpar()"><i class="fas fa-trash-alt"></i></button>
+                </div>
+                
+                <div id="resultado" style="display:none; margin-top:25px;">
+                    <span style="text-align:center; display:block; font-size:0.8rem; color:var(--dourado);">PREÇO DE VENDA SUGERIDO</span>
+                    <span class="res-destaque" id="vendaFinal"></span>
+                    
+                    <div class="grid-detalhes">
+                        <div class="mini-card"><span>Seu Custo</span><b id="resCusto"></b></div>
+                        <div class="mini-card"><span>Impostos/Taxas</span><b id="resTaxas"></b></div>
+                        <div class="mini-card" style="border-color: var(--verde); grid-column: span 2;">
+                            <span>LUCRO LÍQUIDO NO SEU BOLSO</span>
+                            <b id="resLucroReal" style="color: var(--verde); font-size: 1.4rem;"></b>
+                        </div>
+                    </div>
+
+                    <div class="chart-container"><canvas id="chartDonut"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="escala" class="page">
+            <h2 style="margin-bottom: 15px; color: var(--dourado);">Plano de Escala</h2>
+            <div class="card" style="position: sticky; top: 80px; z-index: 100; background: var(--fundo);">
+                <div class="chart-container" style="height:200px;"><canvas id="graficoPayback"></canvas></div>
+            </div>
+            <div id="lista100"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Mantendo toda a lógica original intacta
+    let chartPayback, chartDonut;
+
+    function acessar() {
+        if(document.getElementById('userInput').value) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            gerarDicas();
+            initPayback([0,0,0,0,0,0]);
+        }
+    }
+
+    function carregarFoto(event) {
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById('avatar').src = reader.result; };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function toggleMenu() { document.getElementById('dropMenu').classList.toggle('active'); }
+    function nav(id) { 
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        toggleMenu();
+    }
+
+    function calcularAvancado() {
+        const custo = parseFloat(document.getElementById('custo').value) || 0;
+        const imp = parseFloat(document.getElementById('imposto').value) || 0;
+        const taxa = parseFloat(document.getElementById('taxas').value) || 0;
+        const margem = parseFloat(document.getElementById('lucroDesejado').value) || 0;
+        
+        const totalPerc = imp + taxa + margem;
+        if(custo <= 0 || totalPerc >= 100) return alert("Verifique os valores! A soma das porcentagens não pode exceder 100%.");
+
+        const venda = custo / (1 - (totalPerc / 100));
+        const vLucro = venda * (margem / 100);
+        const vTaxas = venda * ((imp + taxa) / 100);
+
+        document.getElementById('resultado').style.display = 'block';
+        document.getElementById('vendaFinal').innerText = "R$ " + venda.toFixed(2);
+        document.getElementById('resCusto').innerText = "R$ " + custo.toFixed(2);
+        document.getElementById('resTaxas').innerText = "R$ " + vTaxas.toFixed(2);
+        document.getElementById('resLucroReal').innerText = "R$ " + vLucro.toFixed(2);
+
+        const ctx = document.getElementById('chartDonut').getContext('2d');
+        if(chartDonut) chartDonut.destroy();
+        chartDonut = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Custo', 'Impostos/Taxas', 'Lucro'],
+                datasets: [{ data: [custo, vTaxas, vLucro], backgroundColor: ['#334155', '#ff4136', '#d4af37'], borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } } }
+        });
+    }
+
+    function limpar() {
+        document.querySelectorAll('input').forEach(i => i.value = "");
+        document.getElementById('resultado').style.display = 'none';
+    }
+
+    function gerarDicas() {
+        let html = "";
+        for(let i=1; i<=100; i++) {
+            html += `<div class="item-lista" onclick="clickDica(${i})">
+                <b>Plano de Escala #${i}:</b> Invista R$ ${i},00 com foco em ROI 3x. Clique para simular.
+            </div>`;
+        }
+        document.getElementById('lista100').innerHTML = html;
+    }
+
+    function clickDica(i) {
+        initPayback([-(i), i*1.5, i*4, i*10, i*22, i*50]);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initPayback(dados) {
+        const ctx = document.getElementById('graficoPayback').getContext('2d');
+        if(chartPayback) chartPayback.destroy();
+        chartPayback = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Start', 'S1', 'S2', 'S3', 'S4', 'Escala'],
+                datasets: [{ data: dados, borderColor: '#d4af37', backgroundColor: 'rgba(212, 175, 55, 0.1)', fill: true, tension: 0.4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#fff' } } } }
+        });
+    }
+</script>
+</body>
+</html>
